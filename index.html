@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Тренировки А и Б</title>
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#1d2a26;--mute:#5b6a64;--line:#dbe2dd;--acc:#1f6f5c;--soft:#e2efe9;--warn:#8a3b12;--warnbg:#fbeee4}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e8efeb;--mute:#9fb0a8;--line:#2e3a35;--acc:#6cc5ab;--soft:#21352e;--warn:#f0b48d;--warnbg:#33231a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 10px}
+p{margin:0}.mute{color:var(--mute);font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:650}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ex{display:flex;gap:12px;align-items:flex-start;padding:14px;border-top:1px solid var(--line);cursor:pointer}
+.ex:first-child{border-top:0}
+.ex input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--acc)}
+.ex b{display:block;font-weight:600}
+.ex .dose{display:block;margin-top:2px;color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums}
+.ex .tip{display:block;color:var(--mute);font-size:15px}
+.ex:has(input:checked){background:var(--soft)}
+#reset{width:100%;margin-top:12px}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.stop{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:14px 16px;margin-top:28px}
+.stop h2{margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Тренировки А и Б</h1>
+<p class="mute">По одному разу в неделю, между ними 2–3 дня. Отдых между подходами 60–90 секунд.</p>
+<div class="tabs"><button type="button" data-tab="a" aria-pressed="true">Тренировка А</button><button type="button" data-tab="b" aria-pressed="false">Тренировка Б</button></div>
+<h2>Разминка, 5–7 минут</h2><div class="list" id="warm"></div>
+<h2 id="title"></h2><div class="list" id="work"></div>
+<h2>После</h2><div class="list" id="cool"></div>
+<button type="button" id="reset">Сбросить отметки</button>
+<h2>Правила</h2>
+<ul>
+<li>В конце подхода остаётся запас в 3–4 повтора.</li>
+<li>Дыхание не задерживать, рывков не делать.</li>
+<li>Обе стороны нагружать одинаково.</li>
+<li>Веса не повышать до согласования с врачом ЛФК.</li>
+</ul>
+<section class="stop"><h2>Когда остановиться</h2>
+<p>Если упражнение усиливает спазм или боль, его убрать. Если боль отдаёт в ногу или руку, закончить тренировку и сообщить врачу. При онемении в паху, слабости в ногах, задержке или недержании мочи сразу вызвать скорую: 103 или 112.</p></section>
+</main>
+<script>
+const P={
+warm:[["Диафрагмальное дыхание лёжа","10 циклов",""],["Кошка-корова","6–8 раз","Небольшая амплитуда"],["Прижимание поясницы к полу лёжа","10 раз по 3 сек",""],["Сведение лопаток лёжа","10–12 раз",""]],
+a:[["Вставания со скамьи","2 × 10, без веса","Спина ровная, без рывка"],["Рычажная тяга с упором грудью","3 × 12, 15 кг","Плечи не поднимать к ушам"],["Жим груди в тренажёре","2 × 12, 10–12,5 кг","Без прогиба в пояснице"],["Сгибание ног сидя","2 × 12, 20 кг",""],["Тяга ленты к лицу","2 × 15, лёгкая лента",""],["Птица-собака","2 × 6 на сторону, пауза 3 сек","Таз не разворачивать"]],
+b:[["Ягодичный мост","2 × 12, без веса","Вверху не прогибаться"],["Тяга вертикального блока к груди","3 × 12, 19 кг","Не отклоняться назад"],["Жим гантелей на наклонной скамье, 20°","2 × 12, 2×6 кг","Стопы на полу, без прогиба"],["Разгибание ног","2 × 12, 17,5–20 кг",""],["Отведение бёдер","2 × 15, 40 кг",""],["Планка на предплечьях","3 × 10–15 сек","Можно с колен"]],
+cool:[["Спокойная ходьба","5 минут",""],["Поза ребёнка","1 минута","Если приятна"]]};
+const K="training-ab";let tab="a",done={};
+try{const s=JSON.parse(localStorage.getItem(K));if(s){tab=s.tab==="b"?"b":"a";done=s.done||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({tab,done}))}catch(e){}};
+function fill(id,key){const box=document.getElementById(id);box.replaceChildren(...P[key].map(([n,d,t],i)=>{
+ const k=tab+"-"+key+"-"+i,l=document.createElement("label"),c=document.createElement("input"),s=document.createElement("span");
+ l.className="ex";c.type="checkbox";c.checked=!!done[k];c.onchange=()=>{done[k]=c.checked;save()};
+ for(const [tag,cls,txt] of [["b","",n],["span","dose",d],["span","tip",t]]){if(!txt)continue;const e=document.createElement(tag);e.className=cls;e.textContent=txt;s.append(e)}
+ l.append(c,s);return l}))}
+function draw(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===tab));
+ document.getElementById("title").textContent="Тренировка "+(tab==="a"?"А":"Б");fill("warm","warm");fill("work",tab);fill("cool","cool")}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;save();draw()});
+document.getElementById("reset").onclick=()=>{for(const k in done)if(k.startsWith(tab+"-"))delete done[k];save();draw()};
+draw();
+</script>
+</body>
+</html>
