@@ -147,7 +147,7 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
 <div class="app" id="app" data-day="a">
 <header class="top"><div class="top-row"><h1>Тренировки</h1><span class="count" id="count"></span></div>
 <div class="tabs" role="tablist" aria-label="Тренировка">
-<button class="tab" id="tab-a" role="tab" data-day="a" aria-selected="true"><span class="l">А</span><small>тяга · жим · ноги</small></button>
+<button class="tab" id="tab-a" role="tab" data-day="a" aria-selected="true"><span class="l">А</span><small>присед · тяга · жим</small></button>
 <button class="tab" id="tab-b" role="tab" data-day="b" aria-selected="false"><span class="l">Б</span><small>ягодицы · спина · жим</small></button>
 </div></header>
 <p class="daymeta" id="daymeta"></p>
@@ -155,9 +155,9 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
 <section class="stop"><h3>Когда остановиться</h3><p>Если упражнение усиливает спазм или боль, его убрать. Если боль отдаёт в ногу или руку, закончить тренировку и сообщить врачу. При онемении в паху, слабости в ногах, задержке или недержании мочи сразу вызвать скорую: 103 или 112.</p></section>
 <section class="rules"><h3>Правила</h3><ul>
 <li>А и Б по одному разу в неделю, между ними 2–3 дня.</li>
-<li>В конце подхода остаётся запас в 3–4 повтора. Дыхание не задерживать.</li>
-<li>Крупно указан рабочий вес на сейчас. «В журнале» показан последний записанный вес, для сравнения: сразу возвращаться к нему не нужно.</li>
-<li>Веса не повышать до согласования с врачом ЛФК.</li>
+<li>В конце подхода остаётся запас в 2–3 повтора. Дыхание не задерживать.</li>
+<li>«Excel» и дата: последний рабочий вес из журнала. «Новое»: упражнения раньше не было, вес подобрать по ощущениям, начиная с указанного.</li>
+<li>Если две тренировки подряд все подходы выполнены с запасом и без боли, прибавить один минимальный шаг. Ограничения врача важнее этого правила.</li>
 <li>Обе стороны нагружать одинаково.</li></ul>
 <button class="reset" id="reset" type="button">Сбросить отметки этой тренировки</button></section>
 <div class="rest" id="rest" hidden><div class="rest-track"><div class="rest-fill" id="fill"></div></div>
@@ -170,20 +170,20 @@ var WARM=[['Диафрагмальное дыхание лёжа','10 цикло
 var COOL=[['Спокойная ходьба','5 минут'],['Поза ребёнка','1 минута, если приятна']];
 var DAYS={
 a:[
-{n:'Вставания со скамьи',s:2,r:'10',t:'без веса',rest:60,note:'спина ровная, без рывка'},
-{n:'Рычажная тяга с упором грудью',s:3,r:'12',w:'15',rest:90,log:'20 кг, 1 июля',note:'плечи не поднимать к ушам'},
-{n:'Жим груди в тренажёре',s:2,r:'12',w:'10',rest:90,log:'15 кг, 21 декабря',note:'без прогиба в пояснице'},
-{n:'Сгибание ног сидя',s:2,r:'12',w:'20',rest:60,log:'25–27,5 кг, 19 октября'},
-{n:'Тяга ленты к лицу',s:2,r:'15',t:'лёгкая лента',rest:60,log:'лента, 3 июля'},
-{n:'Птица-собака',s:2,r:'6 на сторону',t:'без веса',rest:45,note:'пауза 3 сек, таз не разворачивать'}],
+{n:'Присед с гантелью у груди до скамьи',s:3,r:'10',w:'6',rest:90,log:'новое, вес стартовый',note:'коснуться скамьи и встать; гантель близко к себе, спина ровная'},
+{n:'Рычажная тяга с упором грудью',s:3,r:'12',w:'20',rest:90,log:'Excel, 1 июля',note:'плечи не поднимать к ушам'},
+{n:'Жим груди в тренажёре',s:3,r:'12',w:'15',rest:90,log:'Excel, 21 декабря',note:'без прогиба в пояснице'},
+{n:'Сгибание ног сидя',s:2,r:'12',w:'25',rest:60,log:'Excel, 19 октября'},
+{n:'Тяга ленты к лицу',s:2,r:'15',t:'лента',rest:60,log:'Excel, 3 июля',note:'задержка 2 сек в конце'},
+{n:'Мёртвый жук',s:2,r:'6 на сторону',t:'без веса',rest:45,log:'новое',note:'лёжа на спине опускать разноимённые руку и ногу; поясница прижата'}],
 b:[
-{n:'Ягодичный мост',s:2,r:'12',t:'без веса',rest:60,log:'40 кг, 26 декабря',note:'пока без веса; вверху не прогибаться'},
-{n:'Тяга вертикального блока к груди',s:3,r:'12',w:'19',rest:90,log:'26 кг, 24 сентября',note:'не отклоняться назад'},
-{n:'Жим гантелей на наклонной скамье, 20°',s:2,r:'12',w:'6',d:1,rest:90,log:'2×8 кг, 26 декабря',note:'вес одной гантели; стопы на полу, без прогиба'},
-{n:'Разгибание ног',s:2,r:'12',w:'17,5',rest:60,log:'25 кг, 19 октября'},
-{n:'Отведение бёдер',s:2,r:'15',w:'40',rest:60,log:'60 кг, 21 декабря'},
-{n:'Планка на предплечьях',s:3,r:'10–15 сек',t:'без веса',rest:45,note:'можно с колен'}]};
-var KEY='training-ab-v2',state={day:'a',done:{}};
+{n:'Ягодичный мост в тренажёре',s:3,r:'12',w:'40',rest:90,log:'Excel, 26 декабря',note:'вверху рёбра вниз, не прогибаться'},
+{n:'Тяга вертикального блока к груди',s:3,r:'12',w:'26',rest:90,log:'Excel, 24 сентября',note:'не отклоняться назад'},
+{n:'Жим гантелей на наклонной скамье, 20°',s:3,r:'12',w:'8',d:1,rest:90,log:'Excel, 26 декабря',note:'вес одной гантели; стопы на полу, без прогиба'},
+{n:'Зашагивания на низкую платформу',s:2,r:'8 на ногу',t:'без веса',rest:60,log:'новое',note:'высота 15–20 см; таз ровно, не отталкиваться нижней ногой'},
+{n:'Жим Паллофа в кроссовере',s:2,r:'10 на сторону',w:'5',rest:45,log:'новое, вес стартовый',note:'стоя боком к блоку, выжать рукоять вперёд; корпус не поворачивать'},
+{n:'Птица-собака',s:2,r:'6 на сторону',t:'без веса',rest:45,log:'Excel, 19 октября',note:'пауза 3 сек, таз не разворачивать'}]};
+var KEY='training-ab-v3',state={day:'a',done:{}};
 try{var p=JSON.parse(localStorage.getItem(KEY));if(p&&p.done)state={day:p.day==='b'?'b':'a',done:p.done}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function $(i){return document.getElementById(i)}
@@ -194,7 +194,7 @@ function load(e){return e.w?'<span class="num">'+e.w+'</span><span class="unit">
 function render(){
  var d=state.day,T=DAYS[d],h='<h3 class="sec">Разминка · 5–7 минут</h3>'+free(WARM,'w')+'<h3 class="sec">Тренировка '+(d==='a'?'А':'Б')+'</h3>';
  T.forEach(function(e,x){var s='';for(var i=0;i<e.s;i++)s+=btn(d+'-'+x+'-'+i,'Подход '+(i+1)+' из '+e.s+', '+e.n,i+1);
- h+='<section class="ex main"><div class="ex-head"><span class="idx">'+(x+1)+'</span><div><h2>'+e.n+'</h2><p class="scheme">'+e.s+' × '+e.r+' · отдых '+e.rest+' сек</p></div><div class="load">'+load(e)+'</div></div><div class="notes">'+(e.log?'<span><b>В журнале</b>'+e.log+'</span>':'')+(e.note?'<span><b>Техника</b>'+e.note+'</span>':'')+'</div><div class="sets">'+s+'</div></section>'});
+ h+='<section class="ex main"><div class="ex-head"><span class="idx">'+(x+1)+'</span><div><h2>'+e.n+'</h2><p class="scheme">'+e.s+' × '+e.r+' · отдых '+e.rest+' сек</p></div><div class="load">'+load(e)+'</div></div><div class="notes">'+(e.log?'<span><b>Источник</b>'+e.log+'</span>':'')+(e.note?'<span><b>Техника</b>'+e.note+'</span>':'')+'</div><div class="sets">'+s+'</div></section>'});
  list.innerHTML=h+'<h3 class="sec">После</h3>'+free(COOL,'c');
  $('app').setAttribute('data-day',d);
  tabs.forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.day===d))});
