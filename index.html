@@ -1,75 +1,229 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Тренировки А и Б</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тренировки">
 <style>
-:root{--bg:#f3f5f2;--card:#fff;--ink:#1d2a26;--mute:#5b6a64;--line:#dbe2dd;--acc:#1f6f5c;--soft:#e2efe9;--warn:#8a3b12;--warnbg:#fbeee4}
-@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e8efeb;--mute:#9fb0a8;--line:#2e3a35;--acc:#6cc5ab;--soft:#21352e;--warn:#f0b48d;--warnbg:#33231a}}
+/* Offline version: no external fonts or scripts. System fonts are used. */
+:root{
+  --bg:#E8ECEF; --surface:#F6F8F9; --ink:#12202B; --muted:#546677; --line:#C5CED6;
+  --a:#1D4FD7; --a-soft:#DCE5FB; --b:#B93C09; --b-soft:#F5DDD0; --on-accent:#FFFFFF;
+  --c:#0B6B63; --c-soft:#D3EDE9; --m:#6A3FB8; --m-soft:#E6DDF6;
+  --f-display:"Arial Narrow","Helvetica Neue",system-ui,-apple-system,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E161E; --surface:#16212B; --ink:#E6ECF0; --muted:#92A3B2; --line:#2A3946;
+    --a:#7BA6FF; --a-soft:#1B2B4D; --b:#FF9C66; --b-soft:#46281A; --on-accent:#0B1118; color-scheme:dark;
+    --c:#5ED0C3; --c-soft:#12332F; --m:#B79BFF; --m-soft:#2C2147;
+  }
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:28px;line-height:1.15;margin:0 0 6px}
-h2{font-size:19px;margin:28px 0 10px}
-p{margin:0}.mute{color:var(--mute);font-size:15px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:48px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tabs [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:650}
-.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ex{display:flex;gap:12px;align-items:flex-start;padding:14px;border-top:1px solid var(--line);cursor:pointer}
-.ex:first-child{border-top:0}
-.ex input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--acc)}
-.ex b{display:block;font-weight:600}
-.ex .dose{display:block;margin-top:2px;color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums}
-.ex .tip{display:block;color:var(--mute);font-size:15px}
-.ex:has(input:checked){background:var(--soft)}
-#reset{width:100%;margin-top:12px}
-ul{margin:0;padding-left:20px}li{margin:6px 0}
-.stop{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:14px 16px;margin-top:28px}
-.stop h2{margin:0 0 6px}
-</style>
-</head>
-<body>
-<main>
-<h1>Тренировки А и Б</h1>
-<p class="mute">По одному разу в неделю, между ними 2–3 дня. Отдых между подходами 60–90 секунд.</p>
-<div class="tabs"><button type="button" data-tab="a" aria-pressed="true">Тренировка А</button><button type="button" data-tab="b" aria-pressed="false">Тренировка Б</button></div>
-<h2>Разминка, 5–7 минут</h2><div class="list" id="warm"></div>
-<h2 id="title"></h2><div class="list" id="work"></div>
-<h2>После</h2><div class="list" id="cool"></div>
-<button type="button" id="reset">Сбросить отметки</button>
-<h2>Правила</h2>
-<ul>
-<li>В конце подхода остаётся запас в 3–4 повтора.</li>
-<li>Дыхание не задерживать, рывков не делать.</li>
-<li>Обе стороны нагружать одинаково.</li>
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.4 var(--f-body); -webkit-text-size-adjust:100%;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent,var(--a)); outline-offset:2px}
+
+.app{
+  max-width:640px; margin:0 auto; padding-bottom:160px;
+  --accent:var(--a); --accent-soft:var(--a-soft);
+}
+.app[data-day="b"]{--accent:var(--b); --accent-soft:var(--b-soft)}
+.app[data-day="c"]{--accent:var(--c); --accent-soft:var(--c-soft)}
+.app[data-day="m"]{--accent:var(--m); --accent-soft:var(--m-soft)}
+
+.top{position:sticky; top:0; z-index:5; background:var(--bg); padding-block:12px 10px}
+.top-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px}
+h1{margin:0; font:700 22px/1 var(--f-display); letter-spacing:.08em; text-transform:uppercase}
+.count{font:500 13px var(--f-mono); color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.count b{color:var(--ink); font-weight:600}
+.tabs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+.tab{
+  display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:54px; padding:6px 8px;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:6px; text-align:left; cursor:pointer;
+}
+.tab .l{font:700 26px/1 var(--f-display)}
+.tab small{font-size:11px; color:var(--muted); line-height:1.2}
+.tab[aria-selected="true"] .l, #tab-a[aria-selected="true"] .l, #tab-b[aria-selected="true"] .l, #tab-c[aria-selected="true"] .l, #tab-m[aria-selected="true"] .l{color:var(--on-accent)}
+#tab-a .l{color:var(--a)} #tab-b .l{color:var(--b)} #tab-c .l{color:var(--c)} #tab-m .l{color:var(--m)}
+.tab[aria-selected="true"]{color:var(--on-accent)}
+.tab[aria-selected="true"] small, .tab[aria-selected="true"] .l{color:var(--on-accent)}
+#tab-a[aria-selected="true"]{background:var(--a); border-color:var(--a)}
+#tab-b[aria-selected="true"]{background:var(--b); border-color:var(--b)}
+#tab-c[aria-selected="true"]{background:var(--c); border-color:var(--c)}
+#tab-m[aria-selected="true"]{background:var(--m); border-color:var(--m)}
+
+.daymeta{margin:4px 0 12px; font-size:13px; color:var(--muted)}
+
+.list{border-top:1px solid var(--line)}
+.list > *{border-bottom:1px solid var(--line)}
+.ex{padding:16px 0}
+.ex-head{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px 10px; align-items:start}
+.idx{font:600 15px/1.5 var(--f-mono); color:var(--accent)}
+.ex.done .idx::after{content:" ✓"}
+h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
+.scheme{margin:4px 0 0; font-size:14px; color:var(--muted)}
+.load{text-align:right; white-space:nowrap}
+.num{font:600 34px/1 var(--f-mono); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.num.txt{font:500 13px/1.3 var(--f-body); letter-spacing:0; display:block; max-width:84px; white-space:normal}
+.unit{margin-left:3px; font:500 13px var(--f-mono); color:var(--muted)}
+.notes{margin:8px 0 0 40px; display:grid; gap:2px; font-size:13px; color:var(--muted)}
+.notes b{color:var(--ink); font-weight:600; font-size:11px; letter-spacing:.07em; text-transform:uppercase; margin-right:6px}
+.sets{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0 40px}
+.set{
+  width:52px; height:52px; padding:0; border-radius:50%;
+  background:transparent; border:2px solid var(--muted);
+  font:600 19px var(--f-mono); cursor:pointer;
+  display:grid; place-items:center;
+}
+.set[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+
+.superset{padding:14px 0 4px}
+.ss-label{margin:0 0 4px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent)}
+.ss-body{border-left:3px solid var(--accent); padding-left:12px}
+.ss-body .ex{padding:12px 0}
+.ss-body .ex + .ex{border-top:1px dashed var(--line)}
+.ss-body .ex-head{grid-template-columns:28px minmax(0,1fr) auto}
+.ss-body .notes{margin-left:38px}
+.ss-body .sets{margin-left:38px}
+
+.rules{padding:22px 0 8px}
+.rules h3{margin:0 0 10px; font:700 17px/1.2 var(--f-display); letter-spacing:.06em; text-transform:uppercase}
+.rules ul{margin:0; padding-left:18px; display:grid; gap:8px; max-width:65ch; font-size:15px}
+.rules .fine{margin:12px 0 0; font-size:13px; color:var(--muted); max-width:65ch}
+.reset{
+  margin-top:18px; min-height:44px; padding:0 16px; background:transparent;
+  border:1.5px solid var(--line); border-radius:6px; font-size:15px; font-weight:500; cursor:pointer;
+}
+
+.rest{
+  position:fixed; left:0; right:0; bottom:0; z-index:6;
+  background:var(--surface); border-top:1px solid var(--line);
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.rest.done{background:var(--accent-soft)}
+.rest-track{height:4px; margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 10px; background:var(--line)}
+.rest-fill{height:100%; background:var(--accent); transform-origin:left center; transform:scaleX(0)}
+.rest-inner{
+  max-width:640px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center; gap:4px 12px;
+}
+.rest-next{grid-column:1 / -1; margin:0; font:600 16px/1.25 var(--f-body); text-wrap:balance}
+.rest-sub{margin:0; min-width:0; font-size:13px; line-height:1.3; color:var(--muted)}
+.rest-time{font:600 30px/1 var(--f-mono); font-variant-numeric:tabular-nums}
+.rest.done .rest-time{color:var(--accent)}
+.rest button{
+  min-height:44px; padding:0 14px; background:transparent; border:1.5px solid var(--line);
+  border-radius:6px; font-size:15px; font-weight:500; cursor:pointer;
+}
+@media (prefers-reduced-motion: no-preference){
+  .set{transition:background-color .12s, border-color .12s}
+  .rest-fill{transition:transform .25s linear}
+}
+@media (max-width:360px){
+  .num{font-size:30px}
+  .sets{gap:8px}
+  .set{width:48px; height:48px}
+}
+
+.sec{margin:0;padding:18px 0 8px;font:700 15px/1.2 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ex.free{padding:10px 0}.ex.free .ex-head{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.ex.free h2{font-size:17px}.ex.free .set{width:44px;height:44px}
+.stop{margin:22px 0 0;padding:14px 16px;border-left:4px solid var(--b);background:var(--b-soft);border-radius:6px;font-size:15px}
+.stop h3{margin:0 0 6px;font:700 17px/1.2 var(--f-display)}.stop p{margin:0}
+</style></head><body>
+<div class="app" id="app" data-day="a">
+<header class="top"><div class="top-row"><h1>Тренировки</h1><span class="count" id="count"></span></div>
+<div class="tabs" role="tablist" aria-label="Тренировка">
+<button class="tab" id="tab-a" role="tab" data-day="a" aria-selected="true"><span class="l">А</span><small>тяга · жим · ноги</small></button>
+<button class="tab" id="tab-b" role="tab" data-day="b" aria-selected="false"><span class="l">Б</span><small>ягодицы · спина · жим</small></button>
+</div></header>
+<p class="daymeta" id="daymeta"></p>
+<main class="list" id="list"></main>
+<section class="stop"><h3>Когда остановиться</h3><p>Если упражнение усиливает спазм или боль, его убрать. Если боль отдаёт в ногу или руку, закончить тренировку и сообщить врачу. При онемении в паху, слабости в ногах, задержке или недержании мочи сразу вызвать скорую: 103 или 112.</p></section>
+<section class="rules"><h3>Правила</h3><ul>
+<li>А и Б по одному разу в неделю, между ними 2–3 дня.</li>
+<li>В конце подхода остаётся запас в 3–4 повтора. Дыхание не задерживать.</li>
+<li>Крупно указан рабочий вес на сейчас. «В журнале» показан последний записанный вес, для сравнения: сразу возвращаться к нему не нужно.</li>
 <li>Веса не повышать до согласования с врачом ЛФК.</li>
-</ul>
-<section class="stop"><h2>Когда остановиться</h2>
-<p>Если упражнение усиливает спазм или боль, его убрать. Если боль отдаёт в ногу или руку, закончить тренировку и сообщить врачу. При онемении в паху, слабости в ногах, задержке или недержании мочи сразу вызвать скорую: 103 или 112.</p></section>
-</main>
+<li>Обе стороны нагружать одинаково.</li></ul>
+<button class="reset" id="reset" type="button">Сбросить отметки этой тренировки</button></section>
+<div class="rest" id="rest" hidden><div class="rest-track"><div class="rest-fill" id="fill"></div></div>
+<div class="rest-inner"><p class="rest-next" id="restLabel" aria-live="polite"></p><p class="rest-sub" id="restSub"></p>
+<span class="rest-time" id="restTime">0:00</span><button type="button" id="skip">Пропустить</button></div></div>
+</div>
 <script>
-const P={
-warm:[["Диафрагмальное дыхание лёжа","10 циклов",""],["Кошка-корова","6–8 раз","Небольшая амплитуда"],["Прижимание поясницы к полу лёжа","10 раз по 3 сек",""],["Сведение лопаток лёжа","10–12 раз",""]],
-a:[["Вставания со скамьи","2 × 10, без веса","Спина ровная, без рывка"],["Рычажная тяга с упором грудью","3 × 12, 15 кг","Плечи не поднимать к ушам"],["Жим груди в тренажёре","2 × 12, 10–12,5 кг","Без прогиба в пояснице"],["Сгибание ног сидя","2 × 12, 20 кг",""],["Тяга ленты к лицу","2 × 15, лёгкая лента",""],["Птица-собака","2 × 6 на сторону, пауза 3 сек","Таз не разворачивать"]],
-b:[["Ягодичный мост","2 × 12, без веса","Вверху не прогибаться"],["Тяга вертикального блока к груди","3 × 12, 19 кг","Не отклоняться назад"],["Жим гантелей на наклонной скамье, 20°","2 × 12, 2×6 кг","Стопы на полу, без прогиба"],["Разгибание ног","2 × 12, 17,5–20 кг",""],["Отведение бёдер","2 × 15, 40 кг",""],["Планка на предплечьях","3 × 10–15 сек","Можно с колен"]],
-cool:[["Спокойная ходьба","5 минут",""],["Поза ребёнка","1 минута","Если приятна"]]};
-const K="training-ab";let tab="a",done={};
-try{const s=JSON.parse(localStorage.getItem(K));if(s){tab=s.tab==="b"?"b":"a";done=s.done||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({tab,done}))}catch(e){}};
-function fill(id,key){const box=document.getElementById(id);box.replaceChildren(...P[key].map(([n,d,t],i)=>{
- const k=tab+"-"+key+"-"+i,l=document.createElement("label"),c=document.createElement("input"),s=document.createElement("span");
- l.className="ex";c.type="checkbox";c.checked=!!done[k];c.onchange=()=>{done[k]=c.checked;save()};
- for(const [tag,cls,txt] of [["b","",n],["span","dose",d],["span","tip",t]]){if(!txt)continue;const e=document.createElement(tag);e.className=cls;e.textContent=txt;s.append(e)}
- l.append(c,s);return l}))}
-function draw(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===tab));
- document.getElementById("title").textContent="Тренировка "+(tab==="a"?"А":"Б");fill("warm","warm");fill("work",tab);fill("cool","cool")}
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;save();draw()});
-document.getElementById("reset").onclick=()=>{for(const k in done)if(k.startsWith(tab+"-"))delete done[k];save();draw()};
-draw();
-</script>
-</body>
-</html>
+(function(){
+var WARM=[['Диафрагмальное дыхание лёжа','10 циклов'],['Кошка-корова','6–8 раз, небольшая амплитуда'],['Прижимание поясницы к полу лёжа','10 раз по 3 сек'],['Сведение лопаток лёжа','10–12 раз']];
+var COOL=[['Спокойная ходьба','5 минут'],['Поза ребёнка','1 минута, если приятна']];
+var DAYS={
+a:[
+{n:'Вставания со скамьи',s:2,r:'10',t:'без веса',rest:60,note:'спина ровная, без рывка'},
+{n:'Рычажная тяга с упором грудью',s:3,r:'12',w:'15',rest:90,log:'20 кг, 1 июля',note:'плечи не поднимать к ушам'},
+{n:'Жим груди в тренажёре',s:2,r:'12',w:'10',rest:90,log:'15 кг, 21 декабря',note:'без прогиба в пояснице'},
+{n:'Сгибание ног сидя',s:2,r:'12',w:'20',rest:60,log:'25–27,5 кг, 19 октября'},
+{n:'Тяга ленты к лицу',s:2,r:'15',t:'лёгкая лента',rest:60,log:'лента, 3 июля'},
+{n:'Птица-собака',s:2,r:'6 на сторону',t:'без веса',rest:45,note:'пауза 3 сек, таз не разворачивать'}],
+b:[
+{n:'Ягодичный мост',s:2,r:'12',t:'без веса',rest:60,log:'40 кг, 26 декабря',note:'пока без веса; вверху не прогибаться'},
+{n:'Тяга вертикального блока к груди',s:3,r:'12',w:'19',rest:90,log:'26 кг, 24 сентября',note:'не отклоняться назад'},
+{n:'Жим гантелей на наклонной скамье, 20°',s:2,r:'12',w:'6',d:1,rest:90,log:'2×8 кг, 26 декабря',note:'вес одной гантели; стопы на полу, без прогиба'},
+{n:'Разгибание ног',s:2,r:'12',w:'17,5',rest:60,log:'25 кг, 19 октября'},
+{n:'Отведение бёдер',s:2,r:'15',w:'40',rest:60,log:'60 кг, 21 декабря'},
+{n:'Планка на предплечьях',s:3,r:'10–15 сек',t:'без веса',rest:45,note:'можно с колен'}]};
+var KEY='training-ab-v2',state={day:'a',done:{}};
+try{var p=JSON.parse(localStorage.getItem(KEY));if(p&&p.done)state={day:p.day==='b'?'b':'a',done:p.done}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function $(i){return document.getElementById(i)}
+var list=$('list'),tabs=document.querySelectorAll('.tab');
+function btn(k,label,txt){return '<button class="set" type="button" data-k="'+k+'" aria-pressed="'+!!state.done[k]+'" aria-label="'+label+'">'+txt+'</button>'}
+function free(arr,g){return arr.map(function(x,i){return '<section class="ex free"><div class="ex-head"><div><h2>'+x[0]+'</h2><p class="scheme">'+x[1]+'</p></div>'+btn(state.day+'-'+g+'-'+i,x[0]+': выполнено','✓')+'</div></section>'}).join('')}
+function load(e){return e.w?'<span class="num">'+e.w+'</span><span class="unit">кг</span>':'<span class="num txt">'+e.t+'</span>'}
+function render(){
+ var d=state.day,T=DAYS[d],h='<h3 class="sec">Разминка · 5–7 минут</h3>'+free(WARM,'w')+'<h3 class="sec">Тренировка '+(d==='a'?'А':'Б')+'</h3>';
+ T.forEach(function(e,x){var s='';for(var i=0;i<e.s;i++)s+=btn(d+'-'+x+'-'+i,'Подход '+(i+1)+' из '+e.s+', '+e.n,i+1);
+ h+='<section class="ex main"><div class="ex-head"><span class="idx">'+(x+1)+'</span><div><h2>'+e.n+'</h2><p class="scheme">'+e.s+' × '+e.r+' · отдых '+e.rest+' сек</p></div><div class="load">'+load(e)+'</div></div><div class="notes">'+(e.log?'<span><b>В журнале</b>'+e.log+'</span>':'')+(e.note?'<span><b>Техника</b>'+e.note+'</span>':'')+'</div><div class="sets">'+s+'</div></section>'});
+ list.innerHTML=h+'<h3 class="sec">После</h3>'+free(COOL,'c');
+ $('app').setAttribute('data-day',d);
+ tabs.forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.day===d))});
+ refresh()}
+function refresh(){var n=0,all=0;list.querySelectorAll('.ex.main').forEach(function(x){var b=x.querySelectorAll('.set'),k=x.querySelectorAll('[aria-pressed=true]').length;n+=k;all+=b.length;x.classList.toggle('done',k===b.length)});
+ $('count').innerHTML='подходов <b>'+n+'</b> / '+all;$('daymeta').textContent=DAYS[state.day].length+' упражнений · '+all+' подходов'}
+var timer=null,endAt=0,total=0,ac=null,rest=$('rest'),skip=$('skip'),sub='';
+function fmt(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function beep(){try{if(ac)[0,.22].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.12)})}catch(e){}}
+function tick(){var l=Math.max(0,endAt-Date.now());$('restTime').textContent=fmt(Math.ceil(l/1000));$('fill').style.transform='scaleX('+(1-l/total)+')';
+ if(!l){clearInterval(timer);timer=null;rest.classList.add('done');$('restSub').textContent='Отдых закончен · '+sub;skip.textContent='Скрыть';beep()}}
+function start(sec,label,s){clearInterval(timer);total=sec*1000;endAt=Date.now()+total;sub=s;rest.classList.remove('done');$('restLabel').textContent=label;$('restSub').textContent=s;skip.textContent='Пропустить';rest.hidden=false;timer=setInterval(tick,250);tick()}
+function stop(){clearInterval(timer);timer=null;rest.hidden=true}
+skip.onclick=stop;
+var lock=null,used=false;
+function wake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&used)wake()});
+function next(x,i){var T=DAYS[state.day],q=[];T.forEach(function(e,a){for(var b=0;b<e.s;b++)q.push([a,b])});
+ var at=q.findIndex(function(z){return z[0]===x&&z[1]===i});
+ return q.slice(at+1).concat(q.slice(0,at)).find(function(z){return !state.done[state.day+'-'+z[0]+'-'+z[1]]})}
+list.addEventListener('click',function(ev){var b=ev.target.closest('.set');if(!b)return;
+ used=true;wake();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
+ var k=b.dataset.k,on=!state.done[k];b.setAttribute('aria-pressed',String(on));if(on)state.done[k]=1;else delete state.done[k];save();refresh();
+ var m=k.split('-');if(m[1]==='w'||m[1]==='c')return;
+ if(!on){stop();return}
+ var T=DAYS[state.day],z=next(+m[1],+m[2]);if(!z){stop();return}
+ var e=T[z[0]];start(T[+m[1]].rest,'Дальше: '+e.n,'подход '+(z[1]+1)+' из '+e.s+' · '+(e.w?e.w+' кг'+(e.d?' на гантель':''):e.t))});
+tabs.forEach(function(t){t.onclick=function(){if(t.dataset.day===state.day)return;state.day=t.dataset.day;save();stop();render()}});
+$('reset').onclick=function(){Object.keys(state.done).forEach(function(k){if(k.indexOf(state.day+'-')===0)delete state.done[k]});save();stop();render()};
+render();
+})();
+</script></body></html>
